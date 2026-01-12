@@ -2,95 +2,74 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Dark, Somber Blog Design System
+   A quiet, introspective reading experience */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Deep blacks and charcoals */
+    --background: 0 0% 4%;
+    --foreground: 30 5% 90%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 0 0% 6%;
+    --card-foreground: 30 5% 90%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 6%;
+    --popover-foreground: 30 5% 90%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Muted silver accent */
+    --primary: 30 3% 70%;
+    --primary-foreground: 0 0% 4%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 30 5% 85%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 30 3% 55%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Deep desaturated red accent */
+    --accent: 0 25% 25%;
+    --accent-foreground: 30 5% 90%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 40% 35%;
+    --destructive-foreground: 30 5% 90%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 0 0% 15%;
+    --input: 0 0% 12%;
+    --ring: 30 3% 50%;
 
-    --radius: 0.5rem;
+    --radius: 0.25rem;
 
-    --sidebar-background: 0 0% 98%;
+    /* Typography */
+    --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+    --font-display: 'Playfair Display', Georgia, serif;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Reading experience */
+    --reading-width: 42rem;
+    --prose-line-height: 1.85;
+    --prose-spacing: 1.75em;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --background: 0 0% 4%;
+    --foreground: 30 5% 90%;
+    --card: 0 0% 6%;
+    --card-foreground: 30 5% 90%;
+    --popover: 0 0% 6%;
+    --popover-foreground: 30 5% 90%;
+    --primary: 30 3% 70%;
+    --primary-foreground: 0 0% 4%;
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 30 5% 85%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 30 3% 55%;
+    --accent: 0 25% 25%;
+    --accent-foreground: 30 5% 90%;
+    --destructive: 0 40% 35%;
+    --destructive-foreground: 30 5% 90%;
+    --border: 0 0% 15%;
+    --input: 0 0% 12%;
+    --ring: 30 3% 50%;
   }
 }
 
@@ -99,7 +78,258 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-serif);
+    font-feature-settings: 'kern' 1, 'liga' 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    @apply bg-muted text-foreground;
+  }
+}
+
+/* Typography System */
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  /* Prose styles for long-form reading */
+  .prose-dark {
+    @apply text-foreground;
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: var(--prose-line-height);
+    max-width: var(--reading-width);
+  }
+
+  .prose-dark h1,
+  .prose-dark h2,
+  .prose-dark h3,
+  .prose-dark h4 {
+    font-family: var(--font-display);
+    @apply text-foreground font-medium tracking-tight;
+    margin-top: 2.5em;
+    margin-bottom: 0.75em;
+  }
+
+  .prose-dark h1 {
+    @apply text-4xl md:text-5xl font-semibold;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .prose-dark h2 {
+    @apply text-2xl md:text-3xl;
+    line-height: 1.25;
+  }
+
+  .prose-dark h3 {
+    @apply text-xl md:text-2xl;
+    line-height: 1.35;
+  }
+
+  .prose-dark p {
+    margin-bottom: var(--prose-spacing);
+  }
+
+  .prose-dark a {
+    @apply text-primary underline underline-offset-4 decoration-border hover:decoration-primary transition-colors duration-500;
+  }
+
+  .prose-dark strong {
+    @apply font-semibold text-foreground;
+  }
+
+  .prose-dark em {
+    font-style: italic;
+  }
+
+  .prose-dark ul,
+  .prose-dark ol {
+    @apply pl-6 mb-8;
+  }
+
+  .prose-dark li {
+    @apply mb-3;
+  }
+
+  .prose-dark ul li {
+    list-style-type: disc;
+  }
+
+  .prose-dark ol li {
+    list-style-type: decimal;
+  }
+
+  .prose-dark hr {
+    @apply border-border my-16 mx-auto;
+    max-width: 4rem;
+  }
+
+  /* Block quotes / Pull quotes */
+  .prose-dark blockquote {
+    @apply border-l-2 border-muted-foreground/30 pl-6 md:pl-8 my-12 italic;
+    font-size: 1.25rem;
+    line-height: 1.7;
+    @apply text-muted-foreground;
+  }
+
+  .prose-dark blockquote p {
+    margin-bottom: 0;
+  }
+
+  /* Code blocks */
+  .prose-dark code {
+    @apply bg-muted px-1.5 py-0.5 rounded text-sm;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+
+  .prose-dark pre {
+    @apply bg-muted p-6 rounded-sm overflow-x-auto my-8;
+  }
+
+  .prose-dark pre code {
+    @apply bg-transparent p-0;
+  }
+}
+
+/* Image styling for articles */
+@layer components {
+  .article-image {
+    @apply my-12 md:my-16;
+  }
+
+  .article-image img {
+    @apply w-full;
+    filter: grayscale(15%) contrast(1.05);
+  }
+
+  .article-image figcaption {
+    @apply text-sm text-muted-foreground mt-4 text-center italic;
+    font-family: var(--font-serif);
+  }
+
+  .article-image-full {
+    @apply -mx-4 md:-mx-12 lg:-mx-24 my-12 md:my-20;
+  }
+
+  .article-image-full img {
+    @apply w-full;
+    filter: grayscale(15%) contrast(1.05);
+  }
+}
+
+/* Pull quote styling */
+@layer components {
+  .pull-quote {
+    @apply text-2xl md:text-3xl text-center py-12 md:py-16 my-12 border-y border-border/50;
+    font-family: var(--font-display);
+    font-style: italic;
+    line-height: 1.4;
+    @apply text-muted-foreground;
+  }
+}
+
+/* Animations - slow and understated */
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.8s ease-out forwards;
+  }
+
+  .animate-fade-in-slow {
+    animation: fadeIn 1.2s ease-out forwards;
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 0.8s ease-out forwards;
+  }
+
+  .animate-fade-in-up-slow {
+    animation: fadeInUp 1.2s ease-out forwards;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Staggered animations */
+@layer utilities {
+  .stagger-1 { animation-delay: 0.1s; }
+  .stagger-2 { animation-delay: 0.2s; }
+  .stagger-3 { animation-delay: 0.3s; }
+  .stagger-4 { animation-delay: 0.4s; }
+  .stagger-5 { animation-delay: 0.5s; }
+}
+
+/* Hover states - subtle */
+@layer utilities {
+  .hover-subtle {
+    @apply transition-all duration-500 ease-out;
+  }
+
+  .hover-subtle:hover {
+    @apply text-primary;
+  }
+
+  .link-underline {
+    @apply relative;
+  }
+
+  .link-underline::after {
+    content: '';
+    @apply absolute bottom-0 left-0 w-0 h-px bg-primary transition-all duration-500 ease-out;
+  }
+
+  .link-underline:hover::after {
+    @apply w-full;
+  }
+}
+
+/* Scrollbar styling */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/30;
   }
 }

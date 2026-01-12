@@ -1,12 +1,57 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import ArticleCard from "@/components/blog/ArticleCard";
+import { articles } from "@/data/articles";
+import heroImage from "@/assets/hero-writer.jpg";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Header />
+      
+      {/* Hero Section */}
+      <section className="relative h-[70vh] min-h-[500px] flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0">
+          <img 
+            src={heroImage} 
+            alt="Writer's desk with typewriter" 
+            className="w-full h-full object-cover opacity-40"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/60 to-background" />
+        </div>
+        
+        <div className="relative z-10 text-center px-6 max-w-3xl mx-auto animate-fade-in-up-slow" style={{ animationFillMode: 'both' }}>
+          <h1 className="font-display text-4xl md:text-6xl lg:text-7xl text-foreground mb-6 leading-tight tracking-tight">
+            Marginalia
+          </h1>
+          <p className="font-serif text-lg md:text-xl text-muted-foreground max-w-xl mx-auto leading-relaxed">
+            A private archive of essays, thoughts, and observations—meant to be read slowly.
+          </p>
+        </div>
+      </section>
+
+      {/* Articles List */}
+      <main className="container mx-auto px-6 max-w-3xl pt-16 pb-8">
+        <div className="border-t border-border/30 mb-8" />
+        
+        <p className="text-sm text-muted-foreground mb-12 tracking-widest uppercase">
+          Recent Essays
+        </p>
+        
+        <div>
+          {articles.map((article, index) => (
+            <div 
+              key={article.slug}
+              className="animate-fade-in-up"
+              style={{ animationDelay: `${0.2 + index * 0.1}s`, animationFillMode: 'both' }}
+            >
+              <ArticleCard {...article} />
+            </div>
+          ))}
+        </div>
+      </main>
+
+      <Footer />
     </div>
   );
 };
