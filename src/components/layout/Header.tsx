@@ -24,6 +24,12 @@ const Header = () => {
           >
             About
           </Link>
+          <Link 
+            to="/login" 
+            className="text-foreground hover:text-primary transition-colors duration-500 border border-border/50 px-4 py-1.5 hover:border-primary/50"
+          >
+            Sign in
+          </Link>
         </div>
       </nav>
     </header>
