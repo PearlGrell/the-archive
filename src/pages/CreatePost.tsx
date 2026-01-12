@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Image, Upload } from "lucide-react";
+import { ArrowLeft, ImagePlus, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,27 +8,67 @@ import { Label } from "@/components/ui/label";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 
+interface InlineImage {
+  id: string;
+  url: string;
+  caption: string;
+}
+
 const CreatePost = () => {
   const [title, setTitle] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
-  const [coverImage, setCoverImage] = useState<string | null>(null);
+  const [inlineImages, setInlineImages] = useState<InlineImage[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setCoverImage(reader.result as string);
+        const imageId = `img-${Date.now()}`;
+        const newImage: InlineImage = {
+          id: imageId,
+          url: reader.result as string,
+          caption: "",
+        };
+        setInlineImages([...inlineImages, newImage]);
+        
+        // Insert image placeholder at cursor position
+        const textarea = textareaRef.current;
+        if (textarea) {
+          const start = textarea.selectionStart;
+          const end = textarea.selectionEnd;
+          const placeholder = `\n\n[IMAGE:${imageId}]\n\n`;
+          const newContent = content.substring(0, start) + placeholder + content.substring(end);
+          setContent(newContent);
+        } else {
+          setContent(content + `\n\n[IMAGE:${imageId}]\n\n`);
+        }
       };
       reader.readAsDataURL(file);
     }
+    // Reset input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const updateCaption = (id: string, caption: string) => {
+    setInlineImages(inlineImages.map(img => 
+      img.id === id ? { ...img, caption } : img
+    ));
+  };
+
+  const removeImage = (id: string) => {
+    setInlineImages(inlineImages.filter(img => img.id !== id));
+    setContent(content.replace(new RegExp(`\\n*\\[IMAGE:${id}\\]\\n*`, 'g'), '\n\n'));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // This would connect to a backend when enabled
-    console.log({ title, excerpt, content, coverImage });
+    console.log({ title, excerpt, content, inlineImages });
     alert("Post saved! (Backend required for persistence)");
   };
 
@@ -56,43 +96,6 @@ const CreatePost = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-10 animate-fade-in-up" style={{ animationDelay: '0.2s', animationFillMode: 'backwards' }}>
-            {/* Cover Image Upload */}
-            <div className="space-y-4">
-              <Label className="text-foreground/80 text-sm tracking-wide uppercase">
-                Cover Image
-              </Label>
-              <div className="relative">
-                {coverImage ? (
-                  <div className="relative aspect-[21/9] overflow-hidden rounded-sm border border-border/30">
-                    <img 
-                      src={coverImage} 
-                      alt="Cover preview" 
-                      className="w-full h-full object-cover filter grayscale-[30%]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setCoverImage(null)}
-                      className="absolute top-4 right-4 bg-background/80 backdrop-blur-sm px-3 py-1.5 text-sm text-foreground hover:bg-background transition-colors"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ) : (
-                  <label className="flex flex-col items-center justify-center aspect-[21/9] border border-dashed border-border/50 rounded-sm cursor-pointer hover:border-border transition-colors duration-500 bg-card/30">
-                    <Image className="w-10 h-10 text-muted-foreground/50 mb-3" />
-                    <span className="text-muted-foreground text-sm">Click to upload cover image</span>
-                    <span className="text-muted-foreground/50 text-xs mt-1">Recommended: cinematic, monochrome</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      className="hidden"
-                    />
-                  </label>
-                )}
-              </div>
-            </div>
-
             {/* Title */}
             <div className="space-y-4">
               <Label htmlFor="title" className="text-foreground/80 text-sm tracking-wide uppercase">
@@ -122,15 +125,37 @@ const CreatePost = () => {
               />
             </div>
 
-            {/* Content */}
+            {/* Content with Image Insert */}
             <div className="space-y-4">
-              <Label htmlFor="content" className="text-foreground/80 text-sm tracking-wide uppercase">
-                Content
-              </Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="content" className="text-foreground/80 text-sm tracking-wide uppercase">
+                  Content
+                </Label>
+                <div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="text-muted-foreground hover:text-foreground gap-2"
+                  >
+                    <ImagePlus className="w-4 h-4" />
+                    Insert Image
+                  </Button>
+                </div>
+              </div>
               <p className="text-muted-foreground/70 text-sm -mt-2 mb-3">
                 Supports Markdown: **bold**, *italic*, ## headings, &gt; quotes, - lists
               </p>
               <Textarea
+                ref={textareaRef}
                 id="content"
                 placeholder={`## Opening Thoughts
 
@@ -144,16 +169,53 @@ These walls have witnessed countless moments...
 
 ## The Weight of Memory
 
-**Loss** manifests differently in each corner. *Time* has a texture here, almost tangible.
-
-- First, the entrance hall
-- Then, the study
-- Finally, the room we dare not enter`}
+**Loss** manifests differently in each corner. *Time* has a texture here, almost tangible.`}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 className="bg-card/50 border-border/30 text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:ring-primary/20 min-h-[400px] text-base leading-relaxed font-serif resize-none"
               />
             </div>
+
+            {/* Inline Images Preview & Captions */}
+            {inlineImages.length > 0 && (
+              <div className="space-y-6">
+                <Label className="text-foreground/80 text-sm tracking-wide uppercase">
+                  Embedded Images
+                </Label>
+                <div className="space-y-6">
+                  {inlineImages.map((img) => (
+                    <div key={img.id} className="border border-border/30 rounded-sm overflow-hidden bg-card/20">
+                      <div className="relative aspect-[16/9]">
+                        <img 
+                          src={img.url} 
+                          alt={img.caption || "Embedded image"} 
+                          className="w-full h-full object-cover filter grayscale-[30%]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeImage(img.id)}
+                          className="absolute top-3 right-3 bg-background/80 backdrop-blur-sm p-2 text-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors rounded-sm"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                        <div className="absolute bottom-3 left-3 bg-background/80 backdrop-blur-sm px-3 py-1 text-xs text-muted-foreground font-mono">
+                          {img.id}
+                        </div>
+                      </div>
+                      <div className="p-4">
+                        <Input
+                          type="text"
+                          placeholder="Add a caption for this image..."
+                          value={img.caption}
+                          onChange={(e) => updateCaption(img.id, e.target.value)}
+                          className="bg-transparent border-border/30 text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 text-sm italic"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Formatting Tips */}
             <div className="border border-border/20 rounded-sm p-6 bg-card/20">
@@ -166,6 +228,9 @@ These walls have witnessed countless moments...
                 <div><code className="text-primary/70">- item</code> → List item</div>
                 <div><code className="text-primary/70">---</code> → Divider</div>
               </div>
+              <p className="text-muted-foreground/60 text-xs mt-4">
+                Images are inserted as [IMAGE:id] placeholders and will render inline with your text.
+              </p>
             </div>
 
             {/* Submit */}
