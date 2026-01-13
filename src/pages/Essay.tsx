@@ -1,10 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import ArticleImage from "@/components/blog/ArticleImage";
 import PullQuote from "@/components/blog/PullQuote";
-import cityNightImage from "@/assets/article-city-night.jpg";
-import solitudeImage from "@/assets/article-solitude.jpg";
 
 const Essay = () => {
   const { slug } = useParams();
@@ -83,12 +80,6 @@ const NocturnalCitiesEssay = () => (
       I have walked these streets at hours when time itself seems suspended—when the usual commerce of human interaction gives way to a more solitary dialogue between self and city. In these moments, the urban landscape transforms. Buildings cease to be mere containers of commerce and become monuments to something unspoken.
     </p>
 
-    <ArticleImage 
-      src={cityNightImage}
-      alt="Foggy city street at night"
-      caption="The city reveals itself differently after midnight—stripped of pretense, reduced to essentials."
-    />
-
     <h2>The Hour Between</h2>
     
     <p>
@@ -138,13 +129,6 @@ const EmptyRoomsEssay = () => (
     <p>
       I have developed the habit of seeking out such places. Abandoned houses at the edge of towns. Empty apartments awaiting new tenants. Museums after closing time. Each carries its own quality of silence, its own weight of memory.
     </p>
-
-    <ArticleImage 
-      src={solitudeImage}
-      alt="Empty room with window light"
-      caption="Light enters differently in rooms where no one is watching."
-      fullWidth
-    />
 
     <h2>What Remains</h2>
 

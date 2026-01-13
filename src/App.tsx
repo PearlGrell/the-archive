@@ -6,8 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Essay from "./pages/Essay";
 import About from "./pages/About";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
+import Login from "./pages/Authentication/Login";
+import Signup from "./pages/Authentication/Signup";
 import CreatePost from "./pages/CreatePost";
 import NotFound from "./pages/NotFound";
 

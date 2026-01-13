@@ -1,3 +1,4 @@
+import { appName } from "@/data/constants";
 import { Link } from "react-router-dom";
 
 const Header = () => {
@@ -8,7 +9,7 @@ const Header = () => {
           to="/" 
           className="font-display text-xl tracking-wide text-foreground hover-subtle"
         >
-          Marginalia
+          {appName}
         </Link>
         
         <div className="flex items-center gap-8 text-sm">

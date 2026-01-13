@@ -6,9 +6,10 @@ interface ArticleCardProps {
   excerpt: string;
   date: string;
   readTime: string;
+  author: string;
 }
 
-const ArticleCard = ({ slug, title, excerpt, date, readTime }: ArticleCardProps) => {
+const ArticleCard = ({ slug, title, excerpt, date, readTime, author }: ArticleCardProps) => {
   return (
     <article className="group py-10 border-b border-border/30 last:border-b-0">
       <Link to={`/essay/${slug}`} className="block">
@@ -17,6 +18,8 @@ const ArticleCard = ({ slug, title, excerpt, date, readTime }: ArticleCardProps)
             <time>{date}</time>
             <span className="w-1 h-1 rounded-full bg-muted-foreground/50" />
             <span>{readTime}</span>
+            <span className="w-1 h-1 rounded-full bg-muted-foreground/50" />
+            <span>{author.toLowerCase()}</span>
           </div>
           
           <h2 className="font-display text-2xl md:text-3xl text-foreground group-hover:text-primary transition-colors duration-500 leading-tight">

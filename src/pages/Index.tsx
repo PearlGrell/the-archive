@@ -3,6 +3,7 @@ import Footer from "@/components/layout/Footer";
 import ArticleCard from "@/components/blog/ArticleCard";
 import { articles } from "@/data/articles";
 import heroImage from "@/assets/hero-writer.jpg";
+import { appName } from "@/data/constants";
 
 const Index = () => {
   return (
@@ -22,10 +23,10 @@ const Index = () => {
         
         <div className="relative z-10 text-center px-6 max-w-3xl mx-auto animate-fade-in-up-slow" style={{ animationFillMode: 'both' }}>
           <h1 className="font-display text-4xl md:text-6xl lg:text-7xl text-foreground mb-6 leading-tight tracking-tight">
-            Marginalia
+            {appName}
           </h1>
           <p className="font-serif text-lg md:text-xl text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            A private archive of essays, thoughts, and observations—meant to be read slowly.
+            A repository of inked thoughts and half-remembered truths, where time lingers and meaning gathers in the margins.
           </p>
         </div>
       </section>

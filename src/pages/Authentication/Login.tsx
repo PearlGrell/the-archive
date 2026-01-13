@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import authBackground from "@/assets/auth-background.jpg";
+import { appName } from "@/data/constants";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -11,7 +12,6 @@ const Login = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Frontend-only: no backend connected
     console.log("Login attempted with:", email);
   };
 
@@ -26,6 +26,15 @@ const Login = () => {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-transparent to-background/80" />
         <div className="absolute inset-0 bg-background/20" />
+
+        <div className="absolute bottom-12 left-12 right-12 z-10">
+          <blockquote className="font-display text-xl text-foreground/80 italic leading-relaxed">
+            "In three words I can sum up everything I've learned about life: it goes on."
+          </blockquote>
+          <cite className="block mt-4 text-muted-foreground font-serif text-sm">
+            — Robert Frost
+          </cite>
+        </div>
       </div>
 
       {/* Right side - Form */}
@@ -37,7 +46,7 @@ const Login = () => {
           {/* Logo */}
           <Link to="/" className="block mb-12">
             <h1 className="font-display text-3xl text-foreground tracking-wide">
-              Marginalia
+              {appName}
             </h1>
           </Link>
 
@@ -47,7 +56,7 @@ const Login = () => {
               Welcome back
             </h2>
             <p className="text-muted-foreground font-serif">
-              Enter your credentials to continue reading.
+              Enter your credentials to continue your journey.
             </p>
           </div>
 
