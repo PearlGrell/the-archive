@@ -1,14 +1,18 @@
 {
-  "buildCommand": "bun run build",
-  "outputDirectory": "dist",
-  "rewrites": [
+  "version": 2,
+  "builds": [
     {
-      "source": "/api/:path*",
-      "destination": "/server/server.ts"
-    },
+      "src": "api/index.ts",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": ["api/**"]
+      }
+    }
+  ],
+  "routes": [
     {
-      "source": "/uploads/:path*",
-      "destination": "/server/server.ts"
+      "src": "/api/(.*)",
+      "dest": "/api/index.ts"
     }
   ]
 }

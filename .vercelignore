@@ -1,0 +1,8 @@
+api/config
+api/controllers
+api/database
+api/helpers
+api/middlewares
+api/routes
+api/services
+api/types
