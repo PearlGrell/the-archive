@@ -7,7 +7,8 @@
     "dev": "concurrently \"vite\" \"bun --hot server/server.ts\"",
     "dev:client": "vite",
     "dev:server": "bun --hot server/server.ts",
-    "build": "vite build && tsc -p tsconfig.server.json",
+    "build": "vite build",
+    "vercel-build": "vite build",
     "serve": "node dist/server/server.js",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -83,6 +84,7 @@
     "@eslint/js": "^9.32.0",
     "@tailwindcss/typography": "^0.5.16",
     "@types/axios": "^0.14.4",
+    "@vercel/node": "^3.0.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
