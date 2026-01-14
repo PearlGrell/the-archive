@@ -222,7 +222,7 @@ const deparse = (blocks: Block[]): string => {
       case "list":
         lines.push(
           "- " +
-          block.items.map((item) => deparseInline(item)).join(" - ")
+          block.items.map((item: TextSpan[]) => deparseInline(item)).join(" - ")
         );
         break;
       case "divider":
