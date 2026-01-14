@@ -28,4 +28,4 @@ dist-ssr
 
 # Migrations
 
-server/database/migrations/*
+api/database/migrations/*

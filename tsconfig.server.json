@@ -2,8 +2,8 @@
     "compilerOptions": {
         "target": "ES2020",
         "module": "CommonJS",
-        "outDir": "./dist/server",
-        "rootDir": "./server",
+        "outDir": "./dist/api",
+        "rootDir": "./api",
         "strict": true,
         "esModuleInterop": true,
         "skipLibCheck": true,
@@ -13,9 +13,9 @@
         "baseUrl": ".",
         "paths": {
             "@/*": ["./src/*"],
-            "@server/*": ["./server/*"]
+            "@server/*": ["./api/*"]
         }
     },
-    "include": ["server/**/*.ts"],
+    "include": ["api/**/*.ts"],
     "exclude": ["node_modules", "dist", "src"]
 }

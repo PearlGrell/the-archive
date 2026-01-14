@@ -4,7 +4,7 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"],
-      "@server/*": ["./server/*"]
+      "@server/*": ["./api/*"]
     },
     "noImplicitAny": false,
     "noUnusedParameters": false,
@@ -12,6 +12,6 @@
     "allowJs": true,
     "noUnusedLocals": false,
     "strictNullChecks": false,
-    "typeRoots": ["./node_modules/@types", "./server/types"]
+    "typeRoots": ["./node_modules/@types", "api/types"]
   }
 }
