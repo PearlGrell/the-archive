@@ -24,7 +24,8 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 app.use(morgan(ENV.NODE_ENV === "production" ? "combined" : "dev"));
 
-app.use(router);
+// Mount routes at /api
+app.use("/api", router);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
