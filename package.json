@@ -8,6 +8,7 @@
     "dev:client": "vite",
     "dev:server": "bun --hot server/server.ts",
     "build": "vite build",
+    "build:server": "tsc -p tsconfig.server.json",
     "vercel-build": "vite build",
     "serve": "node dist/server/server.js",
     "lint": "eslint .",
