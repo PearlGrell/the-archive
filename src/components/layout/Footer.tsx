@@ -1,4 +1,4 @@
-import { appName } from "@/data/constants";
+import { appName } from "@/constants";
 
 const Footer = () => {
   return (

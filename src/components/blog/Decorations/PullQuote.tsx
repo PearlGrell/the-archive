@@ -5,7 +5,7 @@ interface PullQuoteProps {
 const PullQuote = ({ children }: PullQuoteProps) => {
   return (
     <aside className="pull-quote">
-      "{children}"
+      {children}
     </aside>
   );
 };

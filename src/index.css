@@ -197,6 +197,7 @@
     font-family: 'SF Mono', 'Fira Code', monospace;
   }
 
+  /* Preformatted code blocks */
   .prose-dark pre {
     @apply bg-muted p-6 rounded-sm overflow-x-auto my-8;
   }
@@ -214,7 +215,7 @@
 
   .article-image img {
     @apply w-full;
-    filter: grayscale(15%) contrast(1.05);
+    filter: grayscale(85%) contrast(1.05);
   }
 
   .article-image figcaption {
@@ -228,7 +229,12 @@
 
   .article-image-full img {
     @apply w-full;
-    filter: grayscale(15%) contrast(1.05);
+    filter: grayscale(85%) contrast(1.05);
+  }
+
+  .article-image-full figcaption {
+    @apply text-sm text-muted-foreground mt-4 text-center italic;
+    font-family: var(--font-serif);
   }
 }
 

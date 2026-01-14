@@ -1,19 +1,64 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import authBackground from "@/assets/auth-background.jpg";
-import { appName } from "@/data/constants";
+import { appName } from "@/constants";
+import { useForm } from "react-hook-form";
+import { LoginFormData, loginFormSchema } from "@/helpers/validator";
+import { useToast } from "@/hooks/use-toast";
+import useUserStore from "@/stores/user.store";
+import { zodResolver } from "@hookform/resolvers/zod";
+import api from "@/helpers/api_client";
 
 const Login = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("Login attempted with:", email);
-  };
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const { setUser } = useUserStore();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginFormSchema),
+    mode: "onBlur",
+    defaultValues: {
+      email: "",
+      password: "",
+      rememberMe: false,
+    },
+  });
+
+  const onSubmit = async (data: LoginFormData) => {
+    try {
+      const res = await api.post("/auth/login", {
+        email: data.email,
+        password: data.password,
+        rememberMe: data.rememberMe,
+      });
+      if (res.status === 200) {
+        localStorage.setItem("accessToken", res.data.accessToken);
+        toast({
+          title: "Login successful",
+          description: "You have been logged in successfully.",
+          variant: "default",
+        });
+        setUser(res.data.user);
+        navigate("/");
+      }
+    } catch (error) {
+      toast({
+        title: "Login failed",
+        description: error.response?.data?.message || "An error occurred during login. Please try again.",
+        variant: "destructive",
+      });
+    }
+  }
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -39,7 +84,7 @@ const Login = () => {
 
       {/* Right side - Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-12">
-        <div 
+        <div
           className="w-full max-w-md animate-fade-in-up"
           style={{ animationFillMode: 'both' }}
         >
@@ -61,7 +106,7 @@ const Login = () => {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="email" className="text-sm text-muted-foreground">
                 Email address
@@ -69,33 +114,53 @@ const Login = () => {
               <Input
                 id="email"
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                {...register("email")}
+                aria-invalid={errors.email ? "true" : "false"}
+                aria-describedby={errors.email ? "email-error" : undefined}
                 placeholder="reader@example.com"
                 className="bg-card border-border/50 text-foreground placeholder:text-muted-foreground/50 h-12 font-serif focus:border-primary/50 transition-colors duration-500"
                 required
               />
+              {errors.email && (
+                <p id="email-error" className="text-sm text-destructive mt-1">{String(errors.email.message)}</p>
+              )}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="password" className="text-sm text-muted-foreground">
                 Password
               </Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="bg-card border-border/50 text-foreground placeholder:text-muted-foreground/50 h-12 font-serif focus:border-primary/50 transition-colors duration-500"
-                required
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  {...register("password")}
+                  aria-invalid={errors.password ? "true" : "false"}
+                  aria-describedby={errors.password ? "password-error" : undefined}
+                  placeholder="••••••••"
+                  autoComplete="new-password"
+                  className="bg-card border-border/50 text-foreground placeholder:text-muted-foreground/50 h-12 font-serif focus:border-primary/50 transition-colors duration-500 pr-10"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {errors.password && (
+                <p id="password-error" className="text-sm text-destructive mt-1">{String(errors.password.message)}</p>
+              )}
             </div>
 
             <div className="flex items-center justify-between text-sm">
               <label className="flex items-center gap-2 text-muted-foreground cursor-pointer">
                 <input
                   type="checkbox"
+                  {...register("rememberMe")}
                   className="rounded border-border bg-card text-primary focus:ring-primary/50"
                 />
                 <span className="font-serif">Remember me</span>
@@ -115,27 +180,6 @@ const Login = () => {
               Sign in
             </Button>
           </form>
-
-          {/* Divider */}
-          <div className="relative my-8">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border/30" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-background text-muted-foreground font-serif">
-                or continue with
-              </span>
-            </div>
-          </div>
-
-          {/* Social login placeholder */}
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full h-12 border-border/50 text-foreground hover:bg-card hover:text-foreground font-serif transition-all duration-500"
-          >
-            Continue with Google
-          </Button>
 
           {/* Sign up link */}
           <p className="mt-8 text-center text-muted-foreground font-serif">
