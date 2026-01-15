@@ -131,7 +131,7 @@ const Post = () => {
               <span className="w-1 h-1 rounded-full bg-muted-foreground/50" />
               <span>{state.article.readTime} min read</span>
               <span className="w-1 h-1 rounded-full bg-muted-foreground/50" />
-              <span>{state.article.type ? state.article.type.charAt(0).toUpperCase() + state.article.type.slice(1) : "Essay"}</span>
+              <span>{state.article.type ? state.article.type.charAt(0).toUpperCase() + state.article.type.slice(1) : "Article"}</span>
             </div>
           </div>
 

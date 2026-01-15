@@ -61,7 +61,7 @@ const Index = () => {
         <div className="border-t border-border/30 mb-8" />
 
         <p className="text-sm text-muted-foreground mb-12 tracking-widest uppercase">
-          Recent Essays
+          Recent Articles
         </p>
 
         <div>
