@@ -17,7 +17,6 @@ export const usersTable = pgTable("users", {
   hash: text("hash").notNull(),
   salt: text("salt").notNull(),
   recoveryKey: text("recovery_key").notNull(),
-  authProvider: text("auth_provider").notNull().default("email"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

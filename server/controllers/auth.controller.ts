@@ -5,15 +5,15 @@ import {
   hashPassword,
   verifyPassword,
   verifyRecoveryHash,
-} from "../helpers/password.helper";
-import { db } from "../database";
-import { NewUser, User, usersTable } from "../database/schema";
-import { ApiError } from "../middlewares/error.middleware";
+} from "../helpers/password.helper.js";
+import { db } from "../database/index.js";
+import { NewUser, User, usersTable } from "../database/schema.js";
+import { ApiError } from "../middlewares/error.middleware.js";
 import {
   signAccessToken,
   signRefreshToken,
   verifyRefreshToken,
-} from "../helpers/jwt.helper";
+} from "../helpers/jwt.helper.js";
 
 export async function refresh(
   req: Request,
@@ -83,7 +83,6 @@ export async function create(
       email,
       salt,
       hash,
-      authProvider: "email",
       recoveryKey: recoveryHash,
     };
 

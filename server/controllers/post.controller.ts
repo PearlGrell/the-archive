@@ -1,12 +1,12 @@
 import { Request, Response, NextFunction } from "express";
 import { eq, and, asc, desc, sql, ilike, or } from "drizzle-orm";
-import { db } from "../database";
+import { db } from "../database/index.js";
 import {
   NewPost,
   postsTable,
   SORT_FIELDS,
   usersTable,
-} from "../database/schema";
+} from "../database/schema.js";
 
 export async function fetchPosts(
   req: Request,

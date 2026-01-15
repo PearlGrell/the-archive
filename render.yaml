@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: the-quiet-archive
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: npm install && npm run build && npm run build:server
+    startCommand: npm run serve
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: CLIENT_URL
+        sync: false
+      - key: POSTGRE_URL
+        sync: false
+      - key: ACCESS_TOKEN_SECRET
+        sync: false
+      - key: REFRESH_TOKEN_SECRET
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_OWNER
+        sync: false
+      - key: GITHUB_REPO
+        sync: false
+      - key: GITHUB_BRANCH
+        sync: false
+      - key: RENDER_EXTERNAL_URL
+        fromService:
+          type: web
+          name: the-quiet-archive
+          property: url
+    healthCheckPath: /api/health
+    autoDeploy: true

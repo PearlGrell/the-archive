@@ -9,14 +9,14 @@ import {
   update,
   delete_me,
   resetPassword,
-} from "../controllers/auth.controller";
+} from "../controllers/auth.controller.js";
 import {
   loginValidator,
   forgotPasswordValidator,
   signupValidator,
   resetPasswordValidator,
-} from "../middlewares/validator.middleware";
-import { authMiddleware } from "../middlewares/auth.middleware";
+} from "../middlewares/validator.middleware.js";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
 
 const auth = Router();
 

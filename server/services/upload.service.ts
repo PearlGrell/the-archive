@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { ENV } from "../config/env";
+import { ENV } from "../config/env.js";
 
 export async function uploadImageToGitHub(
   file: Express.Multer.File,

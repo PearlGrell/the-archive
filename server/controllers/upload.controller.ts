@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { uploadImageToGitHub, deleteImageFromGitHub } from "../services/upload.service";
+import { uploadImageToGitHub, deleteImageFromGitHub } from "../services/upload.service.js";
 
 export async function uploadImage(
   req: Request,

@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { ENV } from '../config/env';
+import { ENV } from '../config/env.js';
 
 export const signAccessToken = (userId: number) =>
   jwt.sign({ id: userId }, ENV.ACCESS_TOKEN_SECRET, {

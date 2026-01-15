@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { authMiddleware } from "../middlewares/auth.middleware";
-import { createPost, deletePost, fetchPosts, likePost, updatePost } from "../controllers/post.controller";
-import { createPostValidator } from "../middlewares/validator.middleware";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
+import { createPost, deletePost, fetchPosts, likePost, updatePost } from "../controllers/post.controller.js";
+import { createPostValidator } from "../middlewares/validator.middleware.js";
 
 const post = Router();
 

@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { authMiddleware } from "../middlewares/auth.middleware";
-import { uploadImage, deleteImage } from "../controllers/upload.controller";
-import { upload } from "../middlewares/upload.middleware";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
+import { uploadImage, deleteImage } from "../controllers/upload.controller.js";
+import { upload } from "../middlewares/upload.middleware.js";
 
 const uploads = Router();
 

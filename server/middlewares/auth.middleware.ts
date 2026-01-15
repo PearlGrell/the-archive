@@ -1,4 +1,4 @@
-import { verifyAccessToken } from "../helpers/jwt.helper";
+import { verifyAccessToken } from "../helpers/jwt.helper.js";
 import { Request, Response, NextFunction } from "express";
 
 export const authMiddleware = (

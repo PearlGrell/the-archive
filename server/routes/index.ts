@@ -1,7 +1,7 @@
 import { Router } from "express";
-import auth from "./auth.route";
-import { uploads } from "./uploads.route";
-import { post } from "./post.route";
+import auth from "./auth.route.js";
+import { uploads } from "./uploads.route.js";
+import { post } from "./post.route.js";
 
 const router = Router();
 
