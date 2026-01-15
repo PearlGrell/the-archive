@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: the-quiet-archive
+    name: the-archive
     runtime: node
     region: oregon
     plan: free
@@ -30,7 +30,7 @@ services:
       - key: RENDER_EXTERNAL_URL
         fromService:
           type: web
-          name: the-quiet-archive
+          name: the-archive
           property: url
     healthCheckPath: /api/health
     autoDeploy: true
