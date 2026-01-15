@@ -47,7 +47,7 @@ app.use('/api', router);
 
 // In production, serve the SPA for non-API routes
 if (ENV.NODE_ENV === "production") {
-  app.get("*", (req, res) => {
+  app.get("/{*splat}", (req, res) => {
     res.sendFile(path.join(__dirname, "../index.html"));
   });
 }
