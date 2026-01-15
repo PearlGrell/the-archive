@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search, Filter } from "lucide-react";
+import { set } from "date-fns";
 
 interface State {
     posts: PostMeta[];
@@ -244,7 +245,12 @@ export const Posts = () => {
                 {state.posts.length > 0 && (
                     <div className="border-t border-border/30">
                         {state.posts.map((post) => (
-                            <ArticleCard {...post} />
+                            <ArticleCard {...post} onDelete={() =>
+                                setState(prev => ({
+                                    ...prev,
+                                    posts: prev.posts.filter(p => p.id !== post.id)
+                                }))
+                            } />
                         ))}
                     </div>
                 )}

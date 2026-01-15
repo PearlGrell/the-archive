@@ -457,7 +457,9 @@ const Me = () => {
                                 className="animate-fade-in-up"
                                 style={{ animationDelay: `${0.1 + index * 0.1}s`, animationFillMode: "both" }}
                             >
-                                <ArticleCard {...article} />
+                                <ArticleCard {...article} onDelete={()=>{
+                                    setArticles(prev => prev.filter(a => a.id !== article.id));
+                                }}/>
                             </div>
                         ))}
                         {

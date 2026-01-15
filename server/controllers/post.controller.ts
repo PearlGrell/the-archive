@@ -48,12 +48,14 @@ export async function fetchPosts(
     if (slug && typeof slug === "string") {
       filters.push(eq(postsTable.slug, slug));
     }
-    if (q) {
+    if (q && typeof q === "string" && q.trim()) {
+      const qlike = `%${q}%`;
       filters.push(
         or(
-          ilike(postsTable.title, `%${q}%`),
-          ilike(postsTable.excerpt, `%${q}%`),
-          ilike(usersTable.penname, `%${q}%`)
+          ilike(postsTable.title, qlike),
+          ilike(postsTable.excerpt, qlike),
+          ilike(usersTable.penname, qlike),
+          sql`${postsTable.content}::text ILIKE ${qlike}`
         )
       );
     }
