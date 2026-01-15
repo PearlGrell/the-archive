@@ -30,7 +30,7 @@ interface ArticleCardProps {
 }
 
 const formatDate = (dateString: string): string => {
-  const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+  const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
   const date = new Date(dateString);
   return date.toLocaleDateString(undefined, options);
 }
@@ -86,21 +86,21 @@ const ArticleCard = ({ id, slug, title, excerpt, date, readTime, author, type, p
         published ? `/posts/${slug}` : `/posts/draft_${slug}`
       } className="block">
         <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <time>{formatDate(date)}</time>
             <span className="w-1 h-1 rounded-full bg-muted-foreground/50" />
             <span>{readTime} min read</span>
             <span className="w-1 h-1 rounded-full bg-muted-foreground/50" />
             <span>{author.toLowerCase()}</span>
-            <span className="w-1 h-1 rounded-full bg-muted-foreground/50" />
-            <span>{type ? type.charAt(0).toUpperCase() + type.slice(1) : "Essay"}</span>
+            <span className="w-1 h-1 rounded-full bg-muted-foreground/50 hidden sm:block" />
+            <span className="hidden sm:block">{type}</span>
           </div>
           <div className="flex flex-row justify-between items-center">
-            <h2 className="font-display text-2xl md:text-3xl text-foreground group-hover:text-primary transition-colors duration-500 leading-tight">
+            <h2 className="font-display text-2xl text-foreground group-hover:text-primary transition-colors duration-500 leading-tight break-words">
               {title}
             </h2>
             {author == user?.penname && (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 mt-2 md:mt-0">
                 <div className="text-xs px-2 py-1 text-muted-foreground">
                   {published ? "Published" : "Draft"}
                 </div>
@@ -144,7 +144,7 @@ const ArticleCard = ({ id, slug, title, excerpt, date, readTime, author, type, p
             )}
           </div>
 
-          <p className="text-muted-foreground leading-relaxed font-serif text-lg max-w-2xl">
+          <p className="text-muted-foreground leading-relaxed font-serif text-md sm:text-lg max-w-full md:max-w-2xl">
             {excerpt}
           </p>
 
