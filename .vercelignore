@@ -9,4 +9,3 @@ node_modules
 coverage
 .cache
 bun.lockb
-server

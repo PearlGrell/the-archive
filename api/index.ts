@@ -4,10 +4,10 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import dotenv from "dotenv";
 import morgan from "morgan";
-import { errorHandler, notFoundHandler } from "../server/middlewares/error.middleware.ts";
-import { CORS } from "../server/config/cors.ts";
-import { ENV, validateEnv } from "../server/config/env.ts";
-import router from "../server/routes/index.ts";
+import { errorHandler, notFoundHandler } from "../server/middlewares/error.middleware";
+import { CORS } from "../server/config/cors";
+import { ENV, validateEnv } from "../server/config/env";
+import router from "../server/routes/index";
 
 dotenv.config();
 
