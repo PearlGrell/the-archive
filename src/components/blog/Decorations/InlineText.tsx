@@ -29,7 +29,6 @@ const InlineText = ({ content }: InlineTextProps) => {
                 if (span.underline) Element = "u";
                 if (span.code) Element = "code";
                 
-                // Handle line breaks in poetry
                 const textWithBreaks = span.text.split('\n').map((line, i, arr) => (
                     <React.Fragment key={i}>
                         {line}
@@ -37,6 +36,10 @@ const InlineText = ({ content }: InlineTextProps) => {
                     </React.Fragment>
                 ));
                 
+                if (span.bold && span.italic) {
+                    return <em><strong>{textWithBreaks}</strong></em>;
+                }
+
                 return (
                     <Element key={index}>
                         {textWithBreaks}

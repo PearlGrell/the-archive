@@ -1,8 +1,10 @@
 import useUserStore from "@/stores/user.store";
 import { Navigate, Outlet } from "react-router-dom";
 
-export const PublicRoute  = () => {
-    const { user } = useUserStore();
+export const PublicRoute = () => {
+    const { user, bootstrapped } = useUserStore();
+    if (!bootstrapped) return null;
+
     if (user) {
         return <Navigate to="/" replace />;
     }

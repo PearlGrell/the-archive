@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { TypographicInline } from "@/components/blog/TypographicInline";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Content from "@/components/blog/Content";
@@ -79,6 +80,65 @@ const CreatePost = () => {
     setShowLinkForm(true);
     setLinkForm({ url: "", text: "" });
   }, []);
+
+  const handleInsertTypographic = useCallback(({ text, cursorOffset = 0 }: { text: string; cursorOffset?: number }) => {
+    const textarea = textareaRef.current;
+    const currentContent = form.getValues("content");
+    if (textarea) {
+      const { selectionStart, selectionEnd } = textarea;
+      const newContent = currentContent.substring(0, selectionStart) + text + currentContent.substring(selectionEnd);
+      form.setValue("content", newContent, { shouldValidate: false });
+      const newPos = selectionStart + text.length - cursorOffset;
+      setTimeout(() => {
+        textarea.focus();
+        textarea.selectionStart = textarea.selectionEnd = newPos;
+      }, 0);
+    } else {
+      form.setValue("content", currentContent + text, { shouldValidate: false });
+    }
+  }, [form]);
+
+  const [typographyOpen, setTypographyOpen] = useState(false);
+
+  const insertAtCursor = useCallback((insertText: string) => {
+    const textarea = textareaRef.current;
+    const currentContent = form.getValues("content");
+
+    if (textarea) {
+      const { selectionStart, selectionEnd } = textarea;
+      const newContent = currentContent.substring(0, selectionStart) + insertText + currentContent.substring(selectionEnd);
+      form.setValue("content", newContent, { shouldValidate: false });
+
+      setTimeout(() => {
+        const pos = selectionStart + insertText.length;
+        textarea.selectionStart = textarea.selectionEnd = pos;
+        textarea.focus();
+      }, 0);
+    } else {
+      form.setValue("content", currentContent + insertText, { shouldValidate: false });
+    }
+  }, [form]);
+
+  const wrapSelection = useCallback((left: string, right: string) => {
+    const textarea = textareaRef.current;
+    const currentContent = form.getValues("content");
+
+    if (textarea) {
+      const { selectionStart, selectionEnd } = textarea;
+      const selected = currentContent.substring(selectionStart, selectionEnd);
+      const newContent = currentContent.substring(0, selectionStart) + left + selected + right + currentContent.substring(selectionEnd);
+      // Do not validate while wrapping selection to avoid unexpected form scrolling
+      form.setValue("content", newContent, { shouldValidate: false });
+
+      setTimeout(() => {
+        const pos = selectionEnd + left.length + right.length;
+        textarea.selectionStart = textarea.selectionEnd = pos;
+        textarea.focus();
+      }, 0);
+    } else {
+      form.setValue("content", currentContent + left + right, { shouldValidate: true });
+    }
+  }, [form]);
 
   const addLink = useCallback(() => {
     if (!linkForm.url || !linkForm.text) {
@@ -706,7 +766,9 @@ These walls have witnessed countless moments...
                   <div><code className="text-primary/70">## Heading</code> → Section title</div>
                   <div><code className="text-primary/70">**text**</code> → <strong>Bold</strong></div>
                   <div><code className="text-primary/70">*text*</code> → <em>Italic</em></div>
+                  <div><code className="text-primary/70">_text_</code> → <u>Underline</u></div>
                   <div><code className="text-primary/70">&gt; quote</code> → Block quote</div>
+                  <div><code className="text-primary/70">`code`</code> → Inline code</div>
                   <div><code className="text-primary/70">- item</code> → List item</div>
                   <div><code className="text-primary/70">---</code> → Divider</div>
                 </div>
@@ -723,6 +785,10 @@ These walls have witnessed countless moments...
                     <strong className="text-muted-foreground">Media:</strong> Images are inserted as [IMAGE|||id|||caption|||alt] placeholders. 
                     Links are inserted as [LINK|||url|||link text].
                   </p>
+                </div>
+
+                <div className="mt-4">
+                  <TypographicInline onInsert={handleInsertTypographic} />
                 </div>
               </div>
 

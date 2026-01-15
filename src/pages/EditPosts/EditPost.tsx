@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Content from "@/components/blog/Content";
+import { TypographicInline } from "@/components/blog/TypographicInline";
 import parser, { getEstimatedReadingTime, deparse } from "@/helpers/parser";
 import { Block } from "@/types";
 import api from "@/helpers/api_client";
@@ -135,6 +136,24 @@ const EditPost = () => {
     setShowLinkForm(true);
     setLinkForm({ url: "", text: "" });
   }, []);
+
+  const handleInsertTypographic = useCallback(({ text, cursorOffset = 0 }: { text: string; cursorOffset?: number }) => {
+    const textarea = textareaRef.current;
+    const currentContent = form.getValues("content");
+    if (textarea) {
+      const { selectionStart, selectionEnd } = textarea;
+      const newContent = currentContent.substring(0, selectionStart) + text + currentContent.substring(selectionEnd);
+      // Don't trigger validation when inserting characters to avoid jumping to other fields
+      form.setValue("content", newContent, { shouldValidate: false });
+      const newPos = selectionStart + text.length - cursorOffset;
+      setTimeout(() => {
+        textarea.focus();
+        textarea.selectionStart = textarea.selectionEnd = newPos;
+      }, 0);
+    } else {
+      form.setValue("content", currentContent + text, { shouldValidate: false });
+    }
+  }, [form]);
 
   const addLink = useCallback(() => {
     if (!linkForm.url || !linkForm.text) {
@@ -764,7 +783,9 @@ These walls have witnessed countless moments...
                   <div><code className="text-primary/70">## Heading</code> → Section title</div>
                   <div><code className="text-primary/70">**text**</code> → <strong>Bold</strong></div>
                   <div><code className="text-primary/70">*text*</code> → <em>Italic</em></div>
+                  <div><code className="text-primary/70">__text__</code> → <u>Underline</u></div>
                   <div><code className="text-primary/70">&gt; quote</code> → Block quote</div>
+                  <div><code className="text-primary/70">`code`</code> → Inline code</div>
                   <div><code className="text-primary/70">- item</code> → List item</div>
                   <div><code className="text-primary/70">---</code> → Divider</div>
                 </div>
@@ -781,6 +802,10 @@ These walls have witnessed countless moments...
                     <strong className="text-muted-foreground">Media:</strong> Images are inserted as [IMAGE|||id|||caption|||alt] placeholders. 
                     Links are inserted as [LINK|||url|||link text].
                   </p>
+                </div>
+
+                <div className="mt-4">
+                  <TypographicInline onInsert={handleInsertTypographic} />
                 </div>
               </div>
 

@@ -3,6 +3,18 @@ import { Link, useNavigate } from "react-router-dom";
 import { Edit, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import api from "@/helpers/api_client";
+import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
 
 interface ArticleCardProps {
   id: number;
@@ -34,20 +46,25 @@ const ArticleCard = ({ id, slug, title, excerpt, date, readTime, author, type, p
     navigate(`/post/edit/${slug}`);
   };
 
-  const handleDelete = async (e: React.MouseEvent) => {
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const handleDelete = (e: React.MouseEvent) => {
+    // prevent link navigation and open our controlled dialog
     e.preventDefault();
     e.stopPropagation();
-    
-    if (!confirm("Are you sure you want to delete this post?")) {
-      return;
-    }
+    setIsDialogOpen(true);
+  };
 
+  const handleConfirmDelete = async () => {
+    setIsDeleting(true);
     try {
       await api.delete(`/posts/${id}`);
       toast({
         title: "Success",
         description: "Post deleted successfully.",
       });
+      setIsDialogOpen(false);
       if (onDelete) {
         onDelete();
       }
@@ -58,6 +75,8 @@ const ArticleCard = ({ id, slug, title, excerpt, date, readTime, author, type, p
         variant: "destructive",
       });
       console.error("Error deleting post:", error);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -92,13 +111,35 @@ const ArticleCard = ({ id, slug, title, excerpt, date, readTime, author, type, p
                 >
                   <Edit className="w-4 h-4" />
                 </button>
-                <button
-                  onClick={handleDelete}
-                  className="p-2 text-muted-foreground hover:text-red-500 transition-colors duration-300"
-                  title="Delete post"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                  <AlertDialogTrigger asChild>
+                    <button
+                      onClick={handleDelete}
+                      className="p-2 text-muted-foreground hover:text-red-500 transition-colors duration-300"
+                      title="Delete post"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="font-display text-destructive">Delete Post</AlertDialogTitle>
+                      <AlertDialogDescription className="font-serif">
+                        This action cannot be undone. This will permanently delete this post.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel className="font-serif" onClick={(e) => { e.stopPropagation(); setIsDialogOpen(false); }}>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={(e) => { e.stopPropagation(); handleConfirmDelete(); }}
+                        disabled={isDeleting}
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-serif"
+                      >
+                        {isDeleting ? "Deleting..." : "Delete Post"}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             )}
           </div>

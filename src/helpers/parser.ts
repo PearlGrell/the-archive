@@ -28,6 +28,19 @@ const parseInline = (text: string): TextSpan[] => {
       }
     }
 
+    if (text.startsWith("***", i)) {
+      const end = text.indexOf("***", i + 3);
+      if (end !== -1) {
+        spans.push({
+          text: text.slice(i + 3, end),
+          bold: true,
+          italic: true,
+        });
+        i = end + 3;
+        continue;
+      }
+    }
+
     if (text.startsWith("**", i)) {
       const end = text.indexOf("**", i + 2);
       if (end !== -1) {
@@ -52,14 +65,46 @@ const parseInline = (text: string): TextSpan[] => {
       }
     }
 
+    if(text.startsWith("`", i)) {
+      const end = text.indexOf("`", i + 1);
+      if (end !== -1) {
+        spans.push({
+          text: text.slice(i + 1, end),
+          code: true,
+        });
+        i = end + 1;
+        continue;
+      }
+    }
+    
+    if (text.startsWith("_", i)) {
+      const end = text.indexOf("_", i + 1);
+      if (end !== -1) {
+        spans.push({
+          text: text.slice(i + 1, end),
+          underline: true,
+        });
+        i = end + 1;
+        continue;
+      }
+    }
+
     let next = text.length;
-    const nextLink = text.indexOf("[LINK|||", i);
-    const nextBold = text.indexOf("**", i);
-    const nextItalic = text.indexOf("*", i);
+    const nextLink = text.indexOf("[LINK|||", i + 1);
+    const nextTriple = text.indexOf("***", i + 1);
+    const nextBold = text.indexOf("**", i + 1);
+    const nextItalic = text.indexOf("*", i + 1);
+    const nextCode = text.indexOf("`", i + 1);
+    const nextUnderline = text.indexOf("_", i + 1);
 
     if (nextLink !== -1) next = Math.min(next, nextLink);
+    if (nextTriple !== -1) next = Math.min(next, nextTriple);
     if (nextBold !== -1) next = Math.min(next, nextBold);
     if (nextItalic !== -1) next = Math.min(next, nextItalic);
+    if (nextCode !== -1) next = Math.min(next, nextCode);
+    if (nextUnderline !== -1) next = Math.min(next, nextUnderline);
+
+    if (next <= i) next = i + 1;
 
     spans.push({
       text: text.slice(i, next),
@@ -165,6 +210,8 @@ const parser = (text: string, userId: number): Block[] => {
       !lines[i].trim().startsWith("## ") &&
       !lines[i].trim().startsWith("> ") &&
       !lines[i].trim().startsWith("- ") &&
+      !lines[i].trim().startsWith('`') &&
+      !lines[i].trim().startsWith("_") &&
       !(lines[i].trim() === "--" || lines[i].trim() === "---") &&
       !lines[i].trim().startsWith("[IMAGE|||") &&
       !lines[i].trim().startsWith("[LINK|||")
@@ -174,7 +221,7 @@ const parser = (text: string, userId: number): Block[] => {
     }
 
     if (paragraphLines.length > 0) {
-      const isPoetry = paragraphLines.length > 2 && 
+      const isPoetry = paragraphLines.length >= 2 && 
         paragraphLines.some(l => l.length < 60) &&
         paragraphLines.every(l => l.length < 100);
       
@@ -197,11 +244,20 @@ const deparseInline = (spans: TextSpan[]): string => {
   spans.forEach((span) => {
     if (span.link) {
       text += `[LINK|||${span.link}|||${span.text}]`;
+    } else if (span.bold && span.italic) {
+      text += `***${span.text}***`;
     } else if (span.bold) {
       text += `**${span.text}**`;
     } else if (span.italic) {
       text += `*${span.text}*`;
-    } else {
+    } 
+    else if (span.underline) {
+      text += `_${span.text}_`;
+    } 
+    else if (span.code) {
+      text += `\`${span.text}\``;
+    }
+    else {
       text += span.text;
     }
   });

@@ -3,7 +3,7 @@ import useUserStore from "@/stores/user.store";
 import { Link, useNavigate } from "react-router-dom";
 
 const Header = () => {
-  const { user } = useUserStore();
+  const { user, bootstrapped } = useUserStore();
   const siteInitials = appName
     .split(/\s+/)
     .map((part) => part.replace(/[^A-Za-z]/g, "").charAt(0).toUpperCase())
@@ -44,12 +44,16 @@ const Header = () => {
           {user ? (
             <ProfileMark penname={user.penname} />
           ) : (
-            <Link
-              to="/login"
-              className="text-foreground hover:text-primary transition-colors duration-500 border border-border/50 px-4 py-1.5 hover:border-primary/50"
-            >
-              Sign in
-            </Link>
+            !bootstrapped ? (
+              <div role="status" aria-label="Loading user" className="w-20 h-6 rounded bg-border/30 animate-pulse" />
+            ) : (
+              <Link
+                to="/login"
+                className="text-foreground hover:text-primary transition-colors duration-500 border border-border/50 px-4 py-1.5 hover:border-primary/50"
+              >
+                Sign in
+              </Link>
+            )
           )}
         </div>
       </nav>
