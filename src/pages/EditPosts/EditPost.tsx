@@ -331,7 +331,6 @@ const EditPost = () => {
 
       return urlMap;
     } catch (error) {
-      // Cleanup: delete successfully uploaded images
       await Promise.all(
         uploadedImageIds.map(async (imageId) => {
           try {
@@ -379,7 +378,6 @@ const EditPost = () => {
         navigate(publish ? `/posts/${res.data.data.slug}` : "/me");
       }
     } catch (error) {
-      // Cleanup uploaded images if post update fails
       if (uploadedImageIds.length > 0) {
         await Promise.all(
           uploadedImageIds.map(async (imageId) => {
@@ -568,9 +566,12 @@ const EditPost = () => {
                             size="sm"
                             onClick={() => fileInputRef.current?.click()}
                             className="text-muted-foreground hover:text-foreground gap-2"
+                            aria-label="Insert Image"
                           >
                             <ImagePlus className="w-4 h-4" />
-                            Insert Image
+                            <p className="hidden sm:block">
+                              Insert Image
+                            </p>
                           </Button>
                         </div>
                         <div>
@@ -582,7 +583,9 @@ const EditPost = () => {
                             className="text-muted-foreground hover:text-foreground gap-2"
                           >
                             <Link2 className="w-4 h-4" />
-                            Insert Link
+                            <p className="hidden sm:block">
+                              Insert Link
+                            </p>
                           </Button>
                         </div>
                         <Button

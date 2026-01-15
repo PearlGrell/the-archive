@@ -195,7 +195,6 @@ const CreatePost = () => {
           const newContent = currentContent.substring(0, selectionStart) + placeholder + currentContent.substring(selectionEnd);
           form.setValue("content", newContent, { shouldValidate: true });
           
-          // Move cursor after the inserted placeholder
           setTimeout(() => {
             textarea.selectionStart = textarea.selectionEnd = selectionStart + placeholder.length;
             textarea.focus();
@@ -332,7 +331,6 @@ const CreatePost = () => {
         }
       }
     } catch (error) {
-      // Cleanup uploaded images if post creation fails
       if (uploadedImageIds.length > 0) {
         await Promise.all(
           uploadedImageIds.map(async (imageId) => {
@@ -386,10 +384,10 @@ const CreatePost = () => {
   }, [preview.open, preview.block]);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background">
       <Header />
 
-      <main className="flex-1 pt-32 pb-20">
+      <main className="flex-1 pt-32">
         <div className={`container mx-auto px-6 max-w-3xl mb-12 animate-fade-in-up`} style={{ animationFillMode: 'both' }}>
           <Link
             to="/"
@@ -509,9 +507,12 @@ const CreatePost = () => {
                             size="sm"
                             onClick={() => fileInputRef.current?.click()}
                             className="text-muted-foreground hover:text-foreground gap-2"
+                            aria-label="Insert Image"
                           >
                             <ImagePlus className="w-4 h-4" />
-                            Insert Image
+                            <p className="hidden sm:block">
+                              Insert Image
+                            </p>
                           </Button>
                         </div>
                         <div>
@@ -521,9 +522,12 @@ const CreatePost = () => {
                             size="sm"
                             onClick={handleLinkInsertion}
                             className="text-muted-foreground hover:text-foreground gap-2"
+                            aria-label="Insert Link"
                           >
                             <Link2 className="w-4 h-4" />
-                            Insert Link
+                            <p className="hidden sm:block">
+                              Insert Link
+                            </p>
                           </Button>
                         </div>
                         <Button

@@ -4,14 +4,21 @@ import { Link, useNavigate } from "react-router-dom";
 
 const Header = () => {
   const { user } = useUserStore();
+  const siteInitials = appName
+    .split(/\s+/)
+    .map((part) => part.replace(/[^A-Za-z]/g, "").charAt(0).toUpperCase())
+    .join("")
+    .slice(0, 2);
+  
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border/30">
       <nav className="container mx-auto px-6 py-6 flex items-center justify-between max-w-4xl">
         <Link
           to="/"
-          className="font-display text-xl tracking-wide text-foreground hover-subtle"
-        >
-          {appName}
+          className="font-display text-xl tracking-wide text-foreground hover-subtle whitespace-normal break-words max-w-[9rem] md:max-w-none"
+        >          
+          <span className="hidden sm:inline">{appName}</span>
+          <span className="inline sm:hidden font-display text-[#B89A4F] tracking-[0.25em]">{siteInitials}</span>
         </Link>
 
         <div className="flex items-center gap-8 text-sm">
@@ -62,17 +69,17 @@ const ProfileMark = ({ penname }: { penname: string }) => {
   return (
     <div
       onClick={() => navigate(`/me`)}
-      className="group flex items-center justify-centercursor-pointer"
+      className="group flex items-center justify-center cursor-pointer"
     >
       <div
         className="
-          w-11 h-11
+          w-9 h-9 sm:w-11 sm:h-11
           flex items-center justify-center
           border border-border/40
           bg-background/60
           text-[#B89A4F]
           font-display italic
-          text-lg
+          text-md sm:text-lg
           tracking-[0.25em]
           leading-none
           select-none

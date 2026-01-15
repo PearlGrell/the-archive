@@ -164,9 +164,8 @@ const Me = () => {
     return (
         <div className="min-h-screen bg-background">
             <Header />
-
-            {/* Hero Section */}
-            <section className="relative py-16 md:py-24 border-b border-border/30">
+            
+            <section className="relative pt-32 pb-16 border-b border-border/30">
                 <div className="container mx-auto px-6 max-w-3xl">
                     <div className="animate-fade-in-up-slow" style={{ animationFillMode: "both" }}>
                         <h1 className="font-display text-4xl md:text-5xl text-foreground mb-4 tracking-tight">Your Archive</h1>
@@ -176,11 +175,9 @@ const Me = () => {
                     </div>
                 </div>
             </section>
-
-            {/* Profile Settings */}
+            
             <main className="container mx-auto px-6 max-w-3xl py-16">
                 <div className="space-y-8">
-                    {/* Pen Name Section */}
                     <Card className="border-border/50">
                         <CardHeader>
                             <CardTitle className="font-display text-2xl">Pen Name</CardTitle>
@@ -225,8 +222,7 @@ const Me = () => {
                             )}
                         </CardContent>
                     </Card>
-
-                    {/* Email Section */}
+                    
                     <Card className="border-border/50">
                         <CardHeader>
                             <CardTitle className="font-display text-2xl">Email Address</CardTitle>
@@ -272,8 +268,7 @@ const Me = () => {
                             )}
                         </CardContent>
                     </Card>
-
-                    {/* Password Section */}
+                    
                     <Card className="border-border/50">
                         <CardHeader>
                             <CardTitle className="font-display text-2xl">Password</CardTitle>
@@ -366,8 +361,7 @@ const Me = () => {
                             )}
                         </CardContent>
                     </Card>
-
-                    {/* Danger Zone */}
+                    
                     <Card className="border-destructive/50 mt-12">
                         <CardHeader>
                             <CardTitle className="font-display text-2xl text-destructive">Danger Zone</CardTitle>
@@ -438,8 +432,7 @@ const Me = () => {
                         </CardContent>
                     </Card>
                 </div>
-
-                {/* Recent Essays Section */}
+                
                 <div className="mt-24">
                     <Separator className="mb-12" />
                     <div className="flex items-center justify-between">
