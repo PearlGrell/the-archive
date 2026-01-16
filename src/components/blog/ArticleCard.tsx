@@ -96,7 +96,7 @@ const ArticleCard = ({ id, slug, title, excerpt, date, readTime, author, type, p
             <span className="hidden sm:block">{type}</span>
           </div>
           <div className="flex flex-row justify-between items-center">
-            <h2 className="font-display text-2xl text-foreground group-hover:text-primary transition-colors duration-500 leading-tight break-words">
+            <h2 className="font-display text-2xl text-foreground group-hover:text-primary transition-colors duration-500 overflow-ellipsis overflow-hidden whitespace-nowrap">
               {title}
             </h2>
             {author == user?.penname && (

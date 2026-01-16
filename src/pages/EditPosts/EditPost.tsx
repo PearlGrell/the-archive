@@ -405,7 +405,7 @@ const EditPost = () => {
           title: publish ? "Post Published" : "Changes Saved",
           description: publish ? "Your post has been published successfully." : "Your changes have been saved as a draft.",
         });
-        navigate(publish ? `/posts/${res.data.data.slug}` : "/me");
+        navigate(publish ? `/posts/${res.data.data.slug}` : "/me", { replace: true });
       }
     } catch (error) {
       if (uploadedImageIds.length > 0) {

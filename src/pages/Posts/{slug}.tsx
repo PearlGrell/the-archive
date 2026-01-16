@@ -10,7 +10,7 @@ import useUserStore from "@/stores/user.store";
 import { useToast } from "@/hooks/use-toast";
 
 const formatDate = (dateString: string): string => {
-  const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+  const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
   const date = new Date(dateString);
   return date.toLocaleDateString(undefined, options);
 }
@@ -25,9 +25,9 @@ const Post = () => {
   const { user } = useUserStore();
   const [state, setState] = useState<state>({ article: null, error: null });
   const { toast } = useToast();
-  const nav = useNavigate();
+  const navigate = useNavigate();
 
-  const handleLike = useCallback(async () => {
+  const toggleLike = useCallback(async () => {
     if (!state.article) return;
     if (!user) {
       toast({
@@ -37,15 +37,25 @@ const Post = () => {
       });
       return;
     }
+
+    const originalLikedBy = state.article.likedBy;
+    const isLikedByUser = originalLikedBy.includes(user.id);
+    const newLikedBy = isLikedByUser ? originalLikedBy.filter((id) => id !== user.id) : [...originalLikedBy, user.id];
+
+    setState((prevState) => prevState.article ? { ...prevState, article: { ...prevState.article, likedBy: newLikedBy } } : prevState);
+
     try {
       const res = await api.post(`/posts/${state.article.id}/like`);
-      if (res.data.liked) {
-        setState((prevState) => prevState.article ? { ...prevState, article: { ...prevState.article, likedBy: [...prevState.article.likedBy, user.id] } } : prevState);
-      } else {
-        setState((prevState) => prevState.article ? { ...prevState, article: { ...prevState.article, likedBy: prevState.article.likedBy.filter((id) => id !== user.id) } } : prevState);
+      if (typeof res.data.liked === 'boolean') {
+        setState((prevState) => {
+          if (!prevState.article) return prevState;
+          const serverLikedBy = res.data.liked ? Array.from(new Set([...(prevState.article.likedBy || []), user.id])) : (prevState.article.likedBy || []).filter((id) => id !== user.id);
+          return { ...prevState, article: { ...prevState.article, likedBy: serverLikedBy } };
+        });
       }
     }
     catch (error) {
+      setState((prevState) => prevState.article ? { ...prevState, article: { ...prevState.article, likedBy: originalLikedBy } } : prevState);
       toast({
         title: "Error",
         description: "Failed to like the article. Please try again later.",
@@ -88,7 +98,7 @@ const Post = () => {
         <Header />
         <main className="flex-grow flex flex-col items-center justify-center gap-4">
           <p className="text-red-500">{state.error}</p>
-          <div onClick={() => nav(-1)} className="text-muted-foreground hover:text-foreground underline cursor-pointer">
+          <div onClick={() => navigate(-1)} className="text-muted-foreground hover:text-foreground underline cursor-pointer">
             Back to posts
           </div>
         </main>
@@ -116,7 +126,7 @@ const Post = () => {
       <article className="pt-32 pb-16">
         <header className="container mx-auto px-6 max-w-3xl mb-12 animate-fade-in-up cursor-pointer" style={{ animationFillMode: 'both' }}>
           <div
-            onClick={() => nav(-1)}
+            onClick={() => navigate(-1)}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-500 inline-flex items-center gap-2 mb-8"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -131,7 +141,7 @@ const Post = () => {
               <span className="w-1 h-1 rounded-full bg-muted-foreground/50" />
               <span>{state.article.readTime} min read</span>
               <span className="w-1 h-1 rounded-full bg-muted-foreground/50" />
-              <span>{state.article.type ? state.article.type.charAt(0).toUpperCase() + state.article.type.slice(1) : "Article"}</span>
+              <span>{state.article.type}</span>
             </div>
           </div>
 
@@ -141,7 +151,7 @@ const Post = () => {
 
           {!state.article.published && user && state.article.authorId === user.id && (
             <button
-              onClick={() => nav(`/post/edit/${state.article!.slug}`)}
+              onClick={() => navigate(`/post/edit/${state.article!.slug}`)}
               className="mt-6 inline-flex items-center gap-2 px-4 py-2 text-sm bg-primary text-primary-foreground hover:bg-primary/90 rounded-md transition-colors duration-300"
             >
               <Edit className="w-4 h-4" />
@@ -158,11 +168,11 @@ const Post = () => {
         </div>
 
         <div className="container mx-auto px-6 max-w-3xl mt-16 mb-8 flex items-center justify-between text-sm text-muted-foreground">
-          <span className="cursor-pointer hover:text-foreground" onClick={() => {nav(`/posts?authorId=${state.article.authorId}`)}}>{state.article.author.penname}</span>
+          <span className="cursor-pointer hover:text-foreground" onClick={() => {navigate(`/posts?authorId=${state.article.authorId}`)}}>{state.article.author.penname}</span>
           <div className="flex items-center gap-4">
             <span>{state.article.views} views</span>
             <span>{state.article.likedBy.length} likes</span>
-            <button className="flex items-center gap-1 hover:text-foreground transition-colors duration-500" onClick={handleLike}>
+            <button className="flex items-center gap-1 hover:text-foreground transition-colors duration-500" onClick={toggleLike}>
               <Heart className={`w-4 h-4 ${user && state.article.likedBy.includes(user.id) ? "fill-red-500" : ""}`} />
               Like
             </button>
