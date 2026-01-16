@@ -120,7 +120,7 @@ const ForgotPassword = () => {
                             <input
                                 id="recoveryFile"
                                 type="file"
-                                accept=".txt,application/json,text/*"
+                                accept=".dat,application/octet-stream"
                                 onChange={(e) => handleFileChange(e.target.files?.[0])}
                                 className="block w-full"
                             />

@@ -164,13 +164,15 @@ export async function create(
       maxAge: 30 * 24 * 60 * 60 * 1000,
     });
 
+    res.setHeader("Cache-Control", "no-store");
+
     res.status(201).json({
       accessToken,
       user: { id: createdUser.id, penname, email },
       recoveryFile: {
-        name: `${penname}-recovery.txt`,
+        name: `${penname}-recovery.dat`,
         data: fileBase64,
-        mime: "text/plain",
+        mime: "application/octet-stream",
       },
     });
   } catch (error) {
@@ -298,9 +300,9 @@ export async function forgotPassword(
     res.status(200).json({
       message: "Password reset successful",
       recoveryFile: {
-        name: `${user.penname}-recovery.txt`,
+        name: `${user.penname}-recovery.dat`,
         data: fileBase64,
-        mime: "text/plain",
+        mime: "application/octet-stream",
       },
     });
   } catch (error) {
