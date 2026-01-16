@@ -7,7 +7,7 @@ import {
   verifyRecoveryHash,
 } from "../helpers/password.helper.js";
 import { db } from "../database/index.js";
-import { NewUser, User, usersTable } from "../database/schema.js";
+import { NewRefreshToken, NewUser, refreshTokens, RefreshToken, User, usersTable } from "../database/schema.js";
 import { ApiError } from "../middlewares/error.middleware.js";
 import {
   signAccessToken,
@@ -26,8 +26,55 @@ export async function refresh(
       throw new ApiError("No refresh token provided", 401);
     }
     try {
-      const payload = verifyRefreshToken(token);
-      const accessToken = signAccessToken((payload as { id: number }).id);
+
+      const payload = verifyRefreshToken(token) as {
+        id: number;
+        jti: string;
+        remember?: boolean;
+      };
+
+      const rows = await db
+        .select()
+        .from(refreshTokens)
+        .where(eq(refreshTokens.id, payload.jti))
+        .limit(1);
+      const tokenRecord: RefreshToken | undefined = rows[0] as RefreshToken | undefined;
+
+      if (tokenRecord && tokenRecord.userId !== payload.id) {
+        throw new ApiError("Invalid refresh token", 401);
+      }
+
+      if (!tokenRecord || tokenRecord.revoked || tokenRecord.expiresAt < new Date()) {
+        throw new ApiError("Invalid refresh token", 401);
+      }
+
+      const [newRefreshToken, newRefreshTokenId, newRefreshTokenExpiresAt] = signRefreshToken(
+        payload.id,
+        !!payload.remember
+      );
+
+      const newRecord: NewRefreshToken = {
+        id: newRefreshTokenId,
+        userId: payload.id,
+        revoked: false,
+        userAgent: req.headers["user-agent"] || "unknown",
+        ipAddress: req.ip || "unknown",
+        expiresAt: newRefreshTokenExpiresAt,
+      };
+
+      // Revoke old token and insert new one
+      await db.update(refreshTokens).set({ revoked: true }).where(eq(refreshTokens.id, payload.jti));
+      await db.insert(refreshTokens).values(newRecord);
+
+      const accessToken = signAccessToken(payload.id);
+
+      res.cookie("refreshToken", newRefreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: payload.remember ? 30 * 24 * 60 * 60 * 1000 : undefined,
+      });
+
       res.status(200).json({ accessToken });
     } catch (error) {
       throw new ApiError("Invalid refresh token", 401);
@@ -97,7 +144,18 @@ export async function create(
     }
 
     const accessToken = signAccessToken(createdUser.id);
-    const refreshToken = signRefreshToken(createdUser.id, true);
+    const [refreshToken, refreshTokenId, refreshTokenExpiresIn] = signRefreshToken(createdUser.id, true);
+
+    const refreshTokenRecord : NewRefreshToken = {
+      id: refreshTokenId,
+      userId: createdUser.id,
+      revoked: false,
+      userAgent: req.headers['user-agent'] || 'unknown',
+      ipAddress: req.ip || 'unknown',
+      expiresAt: refreshTokenExpiresIn,
+    }
+
+    await db.insert(refreshTokens).values(refreshTokenRecord);
 
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
@@ -162,7 +220,18 @@ export async function login(
     }
 
     const accessToken = signAccessToken(user.id);
-    const refreshToken = signRefreshToken(user.id, rememberMe);
+    const [refreshToken, refreshTokenId, refreshTokenExpiresIn] = signRefreshToken(user.id, rememberMe);
+
+    const refreshTokenRecord : NewRefreshToken = {
+      id: refreshTokenId,
+      userId: user.id,
+      revoked: false, 
+      userAgent: req.headers['user-agent'] || 'unknown',
+      ipAddress: req.ip || 'unknown',
+      expiresAt: refreshTokenExpiresIn,
+    }
+
+    await db.insert(refreshTokens).values(refreshTokenRecord);
 
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
@@ -224,6 +293,8 @@ export async function forgotPassword(
       })
       .where(eq(usersTable.id, user.id));
 
+    await db.update(refreshTokens).set({ revoked: true }).where(eq(refreshTokens.userId, user.id));
+
     res.status(200).json({
       message: "Password reset successful",
       recoveryFile: {
@@ -277,6 +348,8 @@ export async function resetPassword(
       .set({ salt: newSalt, hash: newHash, updatedAt: new Date() })
       .where(eq(usersTable.id, id));
 
+    await db.update(refreshTokens).set({ revoked: true }).where(eq(refreshTokens.userId, id));
+
     res.status(200).json({ message: "Password reset successful" });
   } catch (error) {
     next(error);
@@ -311,6 +384,19 @@ export async function logout(
   next: NextFunction
 ): Promise<void> {
   try {
+    const token = req.cookies.refreshToken;
+
+    if (token) {
+      try {
+        const payload = verifyRefreshToken(token) as { id: number; jti: string };
+        await db.update(refreshTokens).set({ revoked: true }).where(eq(refreshTokens.id, payload.jti));
+      } catch (e) {
+        // invalid token, nothing to revoke
+      }
+    } else if (req.user) {
+      await db.update(refreshTokens).set({ revoked: true }).where(eq(refreshTokens.userId, req.user));
+    }
+
     res.clearCookie("refreshToken", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -333,6 +419,9 @@ export async function delete_me(
       throw new ApiError("Unauthorized", 401);
     }
     const response = await db.delete(usersTable).where(eq(usersTable.id, id));
+
+    await db.delete(refreshTokens).where(eq(refreshTokens.userId, id));
+
     res.clearCookie("refreshToken", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
