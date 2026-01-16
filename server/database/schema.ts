@@ -58,22 +58,6 @@ export const postsTable = pgTable("posts", {
 export type Post = typeof postsTable.$inferSelect;
 export type NewPost = typeof postsTable.$inferInsert;
 
-export const refreshTokens = pgTable("refresh_tokens", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  userId: integer("user_id"),
-
-  revoked: boolean("revoked").notNull().default(false),
-
-  userAgent: text("user_agent").notNull(),
-  ipAddress: text("ip_address").notNull(),
-  
-  expiresAt: timestamp("expires_at").notNull(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
-export type RefreshToken = typeof refreshTokens.$inferSelect;
-export type NewRefreshToken = typeof refreshTokens.$inferInsert;
-
 export const SORT_FIELDS = {
   createdAt: postsTable.createdAt,
   readTime: postsTable.readTime,
