@@ -20,7 +20,7 @@ export async function uploadImageToGitHub(
     .resize({ width: 1920, withoutEnlargement: true })
     .toBuffer();
 
-  const filename = `${photoId}.${mimeExtension}`;
+  const filename = `${photoId}`;
 
   const path = `images/users/${userId}/${filename}`;
 
