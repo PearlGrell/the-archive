@@ -4,7 +4,8 @@ import { ENV } from "../config/env.js";
 export async function uploadImageToGitHub(
   file: Express.Multer.File,
   userId: number,
-  photoId: string
+  photoId: string,
+  mimeExtension: string
 ): Promise<string> {
   const {
     GITHUB_TOKEN,
@@ -17,10 +18,9 @@ export async function uploadImageToGitHub(
 
   const optimized = await sharp(file.buffer)
     .resize({ width: 1920, withoutEnlargement: true })
-    .webp({ quality: 80 })
     .toBuffer();
 
-  const filename = `${photoId}.webp`;
+  const filename = `${photoId}.${mimeExtension}`;
 
   const path = `images/users/${userId}/${filename}`;
 

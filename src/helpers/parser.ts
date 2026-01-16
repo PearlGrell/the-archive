@@ -179,7 +179,7 @@ const parser = (text: string, userId: number): Block[] => {
     if (line.startsWith("[IMAGE|||") && line.endsWith("]")) {
       const content = line.slice(9, -1);
       const parts = content.split("|||");
-      const src = `https://cdn.jsdelivr.net/gh/PearlGrell/the-archive-cdn@main/images/users/${userId}/${parts[0]}.webp`;
+      const src = `https://cdn.jsdelivr.net/gh/PearlGrell/the-archive-cdn@main/images/users/${userId}/${parts[0]}`;
       const caption = parts[1] || "";
       const alt = parts[2] || "";
       blocks.push({
@@ -289,7 +289,7 @@ const deparse = (blocks: Block[]): string => {
         break;
       case "image":
         lines.push(`[IMAGE|||${
-          block.src.split("/").pop()?.split(".")[0]
+          block.src.split("/").pop()
         }|||${block.caption}|||${block.alt}]`);
         break;
       case "link":

@@ -9,7 +9,7 @@ export async function uploadImage(
   try {
     const file = req.file;
 
-    const { id } = req.params as { id: string };
+    const { id, mimeExtension } = req.params as { id: string; mimeExtension: string };
 
     console.log("Received file:", file);
 
@@ -27,7 +27,7 @@ export async function uploadImage(
       });
     }
 
-    const imageUrl = await uploadImageToGitHub(file, userId, id);
+    const imageUrl = await uploadImageToGitHub(file, userId, id, mimeExtension);
 
     return res.status(201).json({
       type: "image",

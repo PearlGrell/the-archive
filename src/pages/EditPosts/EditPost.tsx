@@ -143,7 +143,6 @@ const EditPost = () => {
     if (textarea) {
       const { selectionStart, selectionEnd } = textarea;
       const newContent = currentContent.substring(0, selectionStart) + text + currentContent.substring(selectionEnd);
-      // Don't trigger validation when inserting characters to avoid jumping to other fields
       form.setValue("content", newContent, { shouldValidate: false });
       const newPos = selectionStart + text.length - cursorOffset;
       setTimeout(() => {
@@ -222,7 +221,7 @@ const EditPost = () => {
       return;
     }
 
-    const id = `img-${Date.now()}`;
+    const id = `img-${Date.now()}.${file.name.split('.').pop()}`;
     const previewUrl = URL.createObjectURL(file);
 
     setInlineImages((prev) => [...prev, { id, file, previewUrl, caption: "" }]);
@@ -255,7 +254,7 @@ const EditPost = () => {
         const file = item.getAsFile();
         if (!file) continue;
 
-        const id = `img-${Date.now()}`;
+        const id = `img-${Date.now()}.${file.name.split('.').pop()}`;
         const previewUrl = URL.createObjectURL(file);
 
         setInlineImages((prev) => [...prev, { id, file, previewUrl, caption: "" }]);
@@ -317,7 +316,7 @@ const EditPost = () => {
       const blocks = parsed.map((block) => {
         if (block.type === "image") {
           const filename = block.src.split("/").pop();
-          const id = filename ? filename.split(".")[0] : "";
+          const id = filename;
           const local = inlineImages.find((img) => img.id === id);
           if (local) {
             return { ...block, src: local.previewUrl };

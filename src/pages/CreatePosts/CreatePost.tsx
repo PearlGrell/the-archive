@@ -98,47 +98,6 @@ const CreatePost = () => {
     }
   }, [form]);
 
-  const [typographyOpen, setTypographyOpen] = useState(false);
-
-  const insertAtCursor = useCallback((insertText: string) => {
-    const textarea = textareaRef.current;
-    const currentContent = form.getValues("content");
-
-    if (textarea) {
-      const { selectionStart, selectionEnd } = textarea;
-      const newContent = currentContent.substring(0, selectionStart) + insertText + currentContent.substring(selectionEnd);
-      form.setValue("content", newContent, { shouldValidate: false });
-
-      setTimeout(() => {
-        const pos = selectionStart + insertText.length;
-        textarea.selectionStart = textarea.selectionEnd = pos;
-        textarea.focus();
-      }, 0);
-    } else {
-      form.setValue("content", currentContent + insertText, { shouldValidate: false });
-    }
-  }, [form]);
-
-  const wrapSelection = useCallback((left: string, right: string) => {
-    const textarea = textareaRef.current;
-    const currentContent = form.getValues("content");
-
-    if (textarea) {
-      const { selectionStart, selectionEnd } = textarea;
-      const selected = currentContent.substring(selectionStart, selectionEnd);
-      const newContent = currentContent.substring(0, selectionStart) + left + selected + right + currentContent.substring(selectionEnd);
-      form.setValue("content", newContent, { shouldValidate: false });
-
-      setTimeout(() => {
-        const pos = selectionEnd + left.length + right.length;
-        textarea.selectionStart = textarea.selectionEnd = pos;
-        textarea.focus();
-      }, 0);
-    } else {
-      form.setValue("content", currentContent + left + right, { shouldValidate: true });
-    }
-  }, [form]);
-
   const addLink = useCallback(() => {
     if (!linkForm.url || !linkForm.text) {
       toast({
@@ -208,7 +167,7 @@ const CreatePost = () => {
       return;
     }
 
-    const id = `img-${Date.now()}`;
+    const id = `img-${Date.now()}.${file.name.split('.').pop()}`;
     const previewUrl = URL.createObjectURL(file);
 
     setInlineImages((prev) => [...prev, { id, file, previewUrl, caption: "" }]);
@@ -240,7 +199,7 @@ const CreatePost = () => {
         const file = item.getAsFile();
         if (!file) continue;
 
-        const id = `img-${Date.now()}`;
+        const id = `img-${Date.now()}.${file.name.split('.').pop()}`;
         const previewUrl = URL.createObjectURL(file);
 
         setInlineImages((prev) => [...prev, { id, file, previewUrl, caption: "" }]);
@@ -301,7 +260,7 @@ const CreatePost = () => {
       const blocks = parsedBlocks.map((block) => {
         if (block.type === "image") {
           const filename = block.src.split("/").pop();
-          const id = filename ? filename.split(".")[0] : "";
+          const id = filename;
           const local = inlineImages.find((img) => img.id === id);
           if (local) {
             return { ...block, src: local.previewUrl };
