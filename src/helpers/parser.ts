@@ -140,7 +140,10 @@ const parser = (text: string, userId: number): Block[] => {
 
     if (line.startsWith("> ")) {
       let quoteText = line.slice(2).trim();
-      if (quoteText.startsWith('"') && quoteText.endsWith('"')) {
+      if (quoteText.startsWith('"') && quoteText.endsWith('"') ||
+          quoteText.startsWith("“") && quoteText.endsWith("”") ||
+          quoteText.startsWith("‘") && quoteText.endsWith("’") ||
+          quoteText.startsWith("'") && quoteText.endsWith("'")) {
         quoteText = quoteText.slice(1, -1).trim();
       }
       blocks.push({

@@ -30,9 +30,9 @@ const Content = ({ blocks }: ContentProps) => {
                     case "pullquote":
                         return (
                             <PullQuote key={i}>
-                                "{block.children.map((child, index) => (
+                                “{block.children.map((child, index) => (
                                     <InlineText key={index} content={[child]} />
-                                ))}"
+                                ))}”
                             </PullQuote>
                         );
                     case "list":
