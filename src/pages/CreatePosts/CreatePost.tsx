@@ -127,7 +127,6 @@ const CreatePost = () => {
       const { selectionStart, selectionEnd } = textarea;
       const selected = currentContent.substring(selectionStart, selectionEnd);
       const newContent = currentContent.substring(0, selectionStart) + left + selected + right + currentContent.substring(selectionEnd);
-      // Do not validate while wrapping selection to avoid unexpected form scrolling
       form.setValue("content", newContent, { shouldValidate: false });
 
       setTimeout(() => {
@@ -298,12 +297,24 @@ const CreatePost = () => {
 
   const togglePreview = useCallback(() => {
     if (!preview.open) {
-      const blocks = parser(contentValue, 1);
+      const parsedBlocks = parser(contentValue, user?.id || 1);
+      const blocks = parsedBlocks.map((block) => {
+        if (block.type === "image") {
+          const filename = block.src.split("/").pop();
+          const id = filename ? filename.split(".")[0] : "";
+          const local = inlineImages.find((img) => img.id === id);
+          if (local) {
+            return { ...block, src: local.previewUrl };
+          }
+        }
+        return block;
+      });
+
       setPreview({ block: blocks, open: true });
     } else {
       setPreview((prev) => ({ ...prev, open: false }));
     }
-  }, [contentValue, preview.open]);
+  }, [contentValue, preview.open, inlineImages, user?.id]);
 
   const uploadImagesToGithub = useCallback(async (): Promise<Map<string, string>> => {
     const urlMap = new Map<string, string>();

@@ -313,12 +313,24 @@ const EditPost = () => {
 
   const togglePreview = useCallback(() => {
     if (!preview.open) {
-      const blocks = parser(contentValue, user?.id || 1);
+      const parsed = parser(contentValue, user?.id || 1);
+      const blocks = parsed.map((block) => {
+        if (block.type === "image") {
+          const filename = block.src.split("/").pop();
+          const id = filename ? filename.split(".")[0] : "";
+          const local = inlineImages.find((img) => img.id === id);
+          if (local) {
+            return { ...block, src: local.previewUrl };
+          }
+        }
+        return block;
+      });
+
       setPreview({ block: blocks, open: true });
     } else {
       setPreview((prev) => ({ ...prev, open: false }));
     }
-  }, [contentValue, preview.open, user?.id]);
+  }, [contentValue, preview.open, user?.id, inlineImages]);
 
   const uploadImagesToGithub = useCallback(async (): Promise<Map<string, string>> => {
     const urlMap = new Map<string, string>();
