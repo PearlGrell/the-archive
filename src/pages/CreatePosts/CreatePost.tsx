@@ -1,5 +1,5 @@
-import { useState, useRef, useCallback, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useRef, useCallback, useMemo, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft, ImagePlus, Upload, X, Loader2, Link2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,7 +23,7 @@ import useUserStore from "@/stores/user.store";
 
 interface InlineImage {
   id: string;
-  file: File;
+  file?: File;
   previewUrl: string;
   caption: string;
 }
@@ -73,7 +73,10 @@ const CreatePost = () => {
     },
   });
 
+  const titleValue = form.watch("title");
+  const excerptValue = form.watch("excerpt");
   const contentValue = form.watch("content");
+  const typeValue = form.watch("type");
   const { user } = useUserStore();
 
   const handleLinkInsertion = useCallback(() => {
@@ -275,6 +278,8 @@ const CreatePost = () => {
     }
   }, [contentValue, preview.open, inlineImages, user?.id]);
 
+
+
   const uploadImagesToGithub = useCallback(async (): Promise<Map<string, string>> => {
     const urlMap = new Map<string, string>();
     const uploadedImageIds: string[] = [];
@@ -317,6 +322,195 @@ const CreatePost = () => {
       throw error;
     }
   }, [inlineImages, toast]);
+
+  const [isSavingLocal, setIsSavingLocal] = useState(false);
+  const [lastAutosaveAt, setLastAutosaveAt] = useState<number | null>(null);
+  const LOCAL_DRAFTS_KEY = "the-quiet-archive.localDrafts";
+
+  type LocalDraft = {
+    id: string;
+    title: string;
+    excerpt: string;
+    content: string;
+    type: string;
+    inlineImages: Array<{ id: string; name: string; caption: string; dataUrl: string }>;
+    inlineLinks: InlineLink[];
+    savedAt: number;
+    isAutosave?: boolean;
+  };
+
+  const fileToDataUrl = useCallback((file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }, []);
+
+  const saveLocalDraft = useCallback(async (opts?: { id?: string; autosave?: boolean }) => {
+    const { id: providedId, autosave } = opts || {};
+    if (autosave) setIsSavingLocal(true);
+    try {
+      const values = form.getValues();
+      const imgs = await Promise.all(inlineImages.map(async (img) => {
+        let dataUrl = "";
+        if (img.file) {
+          dataUrl = await fileToDataUrl(img.file);
+        } else if (img.previewUrl) {
+          try {
+            const resp = await fetch(img.previewUrl);
+            const blob = await resp.blob();
+            dataUrl = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(r.result as string);
+              r.onerror = reject;
+              r.readAsDataURL(blob);
+            });
+          } catch (e) {
+            dataUrl = img.previewUrl;
+          }
+        }
+        return { id: img.id, name: img.file?.name || "image", caption: img.caption, dataUrl };
+      }));
+
+      const draft: LocalDraft = {
+        id: providedId || `local-${Date.now()}`,
+        title: values.title,
+        excerpt: values.excerpt,
+        content: values.content,
+        type: values.type,
+        inlineImages: imgs,
+        inlineLinks,
+        savedAt: Date.now(),
+        isAutosave: !!autosave,
+      };
+
+      const existing: LocalDraft[] = JSON.parse(localStorage.getItem(LOCAL_DRAFTS_KEY) || "[]");
+
+      if (autosave) {
+        const index = existing.findIndex((d) => d.isAutosave === true);
+        if (index >= 0) existing[index] = draft;
+        else existing.push(draft);
+      } else {
+        existing.push(draft);
+      }
+
+      localStorage.setItem(LOCAL_DRAFTS_KEY, JSON.stringify(existing));
+
+      if (!autosave) {
+        toast({
+          title: "Draft saved locally",
+          description: "You can load it later from the Me page.",
+        });
+      } else {
+        setLastAutosaveAt(Date.now());
+      }
+      return draft.id;
+    } catch (e) {
+      console.error(e);
+      if (!autosave) {
+        toast({
+          title: "Save failed",
+          description: "Could not save draft locally.",
+          variant: "destructive",
+        });
+      }
+      throw e;
+    } finally {
+      if (autosave) setIsSavingLocal(false);
+    }
+  }, [form, inlineImages, inlineLinks, fileToDataUrl, toast]);
+
+  const loadLocalDraftById = useCallback(async (id: string) => {
+    const arr: LocalDraft[] = JSON.parse(localStorage.getItem(LOCAL_DRAFTS_KEY) || "[]");
+    const found = arr.find((d) => d.id === id);
+    if (!found) {
+      toast({ title: "Not found", description: "Could not find that local draft.", variant: "destructive" });
+      return;
+    }
+
+    try {
+      const imgs = await Promise.all(found.inlineImages.map(async (img) => {
+        try {
+          const resp = await fetch(img.dataUrl);
+          const blob = await resp.blob();
+          const file = new File([blob], img.name, { type: blob.type });
+          const previewUrl = URL.createObjectURL(file);
+          return { id: img.id, file, previewUrl, caption: img.caption } as InlineImage;
+        } catch (e) {
+          return { id: img.id, previewUrl: img.dataUrl, caption: img.caption } as InlineImage;
+        }
+      }));
+
+      setInlineImages(imgs);
+      setInlineLinks(found.inlineLinks || []);
+      form.setValue("title", found.title);
+      form.setValue("excerpt", found.excerpt);
+      form.setValue("content", found.content);
+      form.setValue("type", found.type);
+      toast({
+        title: "Local draft loaded",
+        description: `Loaded draft saved ${new Date(found.savedAt).toLocaleString()}`,
+      });
+    } catch (e) {
+      console.error(e);
+      toast({
+        title: "Load failed",
+        description: "Could not load the local draft.",
+        variant: "destructive",
+      });
+    }
+  }, [form, toast]);
+
+  const loadLatestLocalDraft = useCallback(async () => {
+    const arr: LocalDraft[] = JSON.parse(localStorage.getItem(LOCAL_DRAFTS_KEY) || "[]");
+    if (!arr.length) {
+      toast({
+        title: "No local drafts",
+        description: "No local drafts found.",
+        variant: "destructive",
+      });
+      return;
+    }
+    const last = arr[arr.length - 1];
+    await loadLocalDraftById(last.id);
+  }, [toast, loadLocalDraftById]);
+
+  const autosaveTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (isPublishing || isSavingDraft) return;
+
+    if (autosaveTimerRef.current) window.clearTimeout(autosaveTimerRef.current);
+    autosaveTimerRef.current = window.setTimeout(() => {
+      saveLocalDraft({ autosave: true }).catch(() => {});
+    }, 2000);
+
+    return () => {
+      if (autosaveTimerRef.current) window.clearTimeout(autosaveTimerRef.current);
+    };
+  }, [titleValue, excerptValue, contentValue, typeValue, inlineImages, inlineLinks, isPublishing, isSavingDraft, saveLocalDraft]);
+
+  const location = useLocation();
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const localDraftId = params.get("localDraft");
+    if (localDraftId) {
+      loadLocalDraftById(localDraftId);
+    }
+  }, [location.search, loadLocalDraftById]);
+
+  useEffect(() => {
+    const handler = () => {
+      const arr: LocalDraft[] = JSON.parse(localStorage.getItem(LOCAL_DRAFTS_KEY) || "[]");
+      const autos = arr.find(d => d.isAutosave === true);
+      if (autos) setLastAutosaveAt(autos.savedAt);
+    };
+
+    handler();
+    const iv = window.setInterval(handler, 3000);
+    return () => window.clearInterval(iv);
+  }, []);
 
   const onSubmit = useCallback(async (data: PostFormData, draft: boolean) => {
     if (draft) {
@@ -796,6 +990,14 @@ These walls have witnessed countless moments...
                     "Save as Draft"
                   )}
                 </Button>
+
+                <div className="ml-4 text-xs text-muted-foreground">
+                  {lastAutosaveAt ? (
+                    <span>Last saved locally: {new Date(lastAutosaveAt).toLocaleTimeString()}</span>
+                  ) : (
+                    <span>No autosave yet</span>
+                  )}
+                </div>
               </div>
             </form>
           </Form>

@@ -66,6 +66,8 @@ const Me = () => {
     const [activeSection, setActiveSection] = useState<"penname" | "email" | "password" | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
     const [articles, setArticles] = useState<PostMeta[]>([]);
+    const [localDrafts, setLocalDrafts] = useState([]);
+    const LOCAL_DRAFTS_KEY = "the-quiet-archive.localDrafts";
 
     const pennameForm = useForm<PennameFormData>({
         resolver: zodResolver(pennameSchema),
@@ -159,6 +161,24 @@ const Me = () => {
             }
         };
         fetchUserArticles();
+
+        const loadLocalDrafts = () => {
+            try {
+                const arr = JSON.parse(localStorage.getItem(LOCAL_DRAFTS_KEY) || "[]");
+                // show newest first
+                setLocalDrafts((arr).slice().reverse());
+            } catch (e) {
+                console.error("Failed to load local drafts", e);
+            }
+        };
+
+        loadLocalDrafts();
+
+        const handler = (e: StorageEvent) => {
+            if (e.key === LOCAL_DRAFTS_KEY) loadLocalDrafts();
+        };
+        window.addEventListener("storage", handler);
+        return () => window.removeEventListener("storage", handler);
     }, [user?.id]);
 
     return (
@@ -468,6 +488,60 @@ const Me = () => {
                             <p className="font-serif text-foreground text-center">You haven't published any writings yet.</p>
                         </CardContent>
                     </Card>}
+
+                <div className="mt-8">
+                    <Card className="border-border/50">
+                        <CardHeader>
+                            <CardTitle className="font-display text-2xl">Local Drafts</CardTitle>
+                            <CardDescription className="font-serif">Drafts saved in your browser (autosaved and manual).</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {localDrafts.length === 0 ? (
+                                <p className="text-muted-foreground">No local drafts found.</p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {localDrafts.map((d) => (
+                                        <div key={d.id} className="flex items-center justify-between p-3 border border-border/30 rounded-md">
+                                            <div className="flex-1">
+                                                <p className="font-semibold font-serif">{d.title || "Untitled"} {d.isAutosave && <span className="text-xs text-muted-foreground ml-2">(Autosave)</span>}</p>
+                                                <p className="text-xs text-muted-foreground">Saved {new Date(d.savedAt).toLocaleString()}</p>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <Button variant="ghost" onClick={() => navigate(`/post/new?localDraft=${encodeURIComponent(d.id)}`)} className="font-serif">Open</Button>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="destructive" className="font-serif"><Trash2 className="w-4 h-4 mr-2"/>Delete</Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle className="font-display text-destructive">Delete local draft</AlertDialogTitle>
+                                                            <AlertDialogDescription className="font-serif">This will remove the draft from your browser. This action cannot be undone.</AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel className="font-serif">Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => {
+                                                                try {
+                                                                    const arr = JSON.parse(localStorage.getItem(LOCAL_DRAFTS_KEY) || "[]");
+                                                                    const filtered = (arr).filter(x => x.id !== d.id);
+                                                                    localStorage.setItem(LOCAL_DRAFTS_KEY, JSON.stringify(filtered));
+                                                                    setLocalDrafts(filtered.slice().reverse());
+                                                                    toast({ title: "Deleted", description: "Draft removed from local storage." });
+                                                                } catch (e) {
+                                                                    console.error(e);
+                                                                    toast({ title: "Delete failed", description: "Could not delete the draft.", variant: "destructive" });
+                                                                }
+                                                            }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-serif">Delete</AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                </div>
                 </div>
             </main>
 
