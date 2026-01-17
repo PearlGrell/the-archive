@@ -493,7 +493,7 @@ const Me = () => {
                     <Card className="border-border/50">
                         <CardHeader>
                             <CardTitle className="font-display text-2xl">Local Drafts</CardTitle>
-                            <CardDescription className="font-serif">Drafts saved in your browser (autosaved and manual).</CardDescription>
+                            <CardDescription className="font-serif">Drafts saved in your browser</CardDescription>
                         </CardHeader>
                         <CardContent>
                             {localDrafts.length === 0 ? (
